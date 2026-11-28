@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Hangman Word Guessing Game - a fun word guessing project built with Python.">
+  <title>Hangman Word Guessing Game</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #141c31;
+      --panel2: #1b2741;
+      --text: #f4f7ff;
+      --muted: #aab6cf;
+      --accent: #8b9cff;
+      --accent2: #54d6bd;
+      --danger: #ff7b86;
+      --border: rgba(255,255,255,.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at top left, #1d2c55 0, var(--bg) 48%);
+      line-height: 1.6;
+    }
+    .wrap { width: min(960px, 92%); margin: 0 auto; padding: 48px 0; }
+    header { text-align: center; margin-bottom: 30px; }
+    .tag {
+      display: inline-block; padding: 6px 12px; border: 1px solid var(--border);
+      border-radius: 999px; color: var(--accent2); font-size: .85rem;
+      letter-spacing: .04em;
+    }
+    h1 { font-size: clamp(2rem, 6vw, 3.5rem); line-height: 1.1; margin: 18px 0 12px; }
+    header p, .muted { color: var(--muted); }
+    .layout { display: grid; grid-template-columns: 1.1fr .9fr; gap: 20px; }
+    .card {
+      background: rgba(20,28,49,.94); border: 1px solid var(--border);
+      border-radius: 20px; padding: 24px; box-shadow: 0 18px 50px rgba(0,0,0,.22);
+    }
+    h2 { margin-top: 0; font-size: 1.25rem; }
+    .word {
+      text-align: center; font-size: clamp(1.8rem, 6vw, 2.6rem);
+      letter-spacing: .3em; margin: 18px 0; font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+    .status { min-height: 28px; text-align: center; font-weight: 700; }
+    .status.win { color: var(--accent2); }
+    .status.lose { color: var(--danger); }
+    .keyboard { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-top: 18px; }
+    button {
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px 8px;
+      background: var(--panel2); color: var(--text); font-weight: 700;
+      cursor: pointer; transition: transform .15s, background .15s;
+    }
+    button:hover:not(:disabled) { transform: translateY(-2px); background: #2a3960; }
+    button:disabled { opacity: .35; cursor: not-allowed; }
+    .primary { background: var(--accent); color: #10162b; border: 0; padding: 12px 18px; }
+    .primary:hover:not(:disabled) { background: #aab5ff; }
+    .game-actions { display: flex; justify-content: center; margin-top: 18px; }
+    .hangman {
+      min-height: 155px; display: grid; place-items: center;
+      color: var(--accent); font-family: monospace; font-size: 1.15rem;
+      white-space: pre; line-height: 1.15;
+    }
+    .info-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 12px; margin-top: 16px; }
+    .info {
+      background: var(--panel2); border-radius: 12px; padding: 13px;
+      border: 1px solid var(--border);
+    }
+    .info strong { display: block; color: var(--accent2); font-size: .9rem; }
+    .repo { display: inline-block; margin-top: 12px; color: var(--accent); }
+    footer { text-align: center; color: var(--muted); margin-top: 28px; font-size: .9rem; }
+    @media (max-width: 700px) {
+      .layout { grid-template-columns: 1fr; }
+      .wrap { padding: 30px 0; }
+      .keyboard { grid-template-columns: repeat(6, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <span class="tag">PYTHON PROJECT · WORD GAME</span>
+      <h1>Hangman Word Guessing Game</h1>
+      <p>Guess the hidden word, one letter at a time, before you run out of chances.</p>
+    </header>
+
+    <section class="layout">
+      <div class="card">
+        <h2>Play the game</h2>
+        <p class="muted">Choose a letter to reveal the hidden word. You have 6 incorrect guesses.</p>
+        <div class="hangman" id="drawing" aria-label="Hangman drawing"></div>
+        <div class="word" id="word" aria-live="polite">_ _ _ _</div>
+        <p class="muted" style="text-align:center">Wrong guesses: <strong id="wrong">0</strong> / 6</p>
+        <div class="status" id="status" aria-live="polite">Good luck!</div>
+        <div class="keyboard" id="keyboard" aria-label="Letter choices"></div>
+        <div class="game-actions"><button class="primary" id="restart">New game</button></div>
+      </div>
+
+      <aside class="card">
+        <h2>About this project</h2>
+        <p>
+          Hangman is a word guessing game. The player guesses a hidden word by
+          selecting letters. Each incorrect guess brings the player closer to
+          the end of the game.
+        </p>
+        <div class="info-grid">
+          <div class="info"><strong>Project</strong>Hangman</div>
+          <div class="info"><strong>Original language</strong>Python</div>
+          <div class="info"><strong>Concepts</strong>Loops, conditions, strings</div>
+          <div class="info"><strong>Goal</strong>Guess the word</div>
+        </div>
+        <h2 style="margin-top:24px">How to play</h2>
+        <ol class="muted">
+          <li>Select a letter from the on-screen keyboard.</li>
+          <li>Correct letters appear in the word.</li>
+          <li>Each incorrect letter uses one chance.</li>
+          <li>Reveal the full word to win.</li>
+        </ol>
+        <p class="muted">This webpage version is playable in your browser. Your original <code>hangman.py</code> file remains available in the GitHub repository.</p>
+        <a class="repo" href="YOUR_GITHUB_REPOSITORY_URL" target="_blank" rel="noopener">View source code on GitHub ↗</a>
+      </aside>
+    </section>
+    <footer>Made as a Hangman Word Guessing Game project.</footer>
+  </main>
+
+  <script>
+    const words = ["PYTHON", "COMPUTER", "NETWORK", "GITHUB", "PROGRAM", "KEYBOARD", "DATABASE", "ALGORITHM"];
+    const stages = [
+` +---+
+ |   |
+     |
+     |
+     |
+=========`,
+` +---+
+ |   |
+ O   |
+     |
+     |
+=========`,
+` +---+
+ |   |
+ O   |
+ |   |
+     |
+=========`,
+` +---+
+ |   |
+ O   |
+/|   |
+     |
+=========`,
+` +---+
+ |   |
+ O   |
+/|\\  |
+     |
+=========`,
+` +---+
+ |   |
+ O   |
+/|\\  |
+/    |
+=========`,
+` +---+
+ |   |
+ O   |
+/|\\  |
+/ \\  |
+=========`
+    ];
+    let answer = "";
+    let guessed = new Set();
+    let mistakes = 0;
+    let finished = false;
+
+    const wordEl = document.getElementById("word");
+    const wrongEl = document.getElementById("wrong");
+    const statusEl = document.getElementById("status");
+    const drawingEl = document.getElementById("drawing");
+    const keyboardEl = document.getElementById("keyboard");
+
+    function startGame() {
+      answer = words[Math.floor(Math.random() * words.length)];
+      guessed = new Set();
+      mistakes = 0;
+      finished = false;
+      statusEl.textContent = "Good luck!";
+      statusEl.className = "status";
+      render();
+    }
+
+    function chooseLetter(letter) {
+      if (finished || guessed.has(letter)) return;
+      guessed.add(letter);
+      if (!answer.includes(letter)) mistakes++;
+      const won = [...answer].every(ch => guessed.has(ch));
+      if (won) {
+        finished = true;
+        statusEl.textContent = "You won! Great job.";
+        statusEl.className = "status win";
+      } else if (mistakes >= 6) {
+        finished = true;
+        statusEl.textContent = `Game over! The word was ${answer}.`;
+        statusEl.className = "status lose";
+      }
+      render();
+    }
+
+    function render() {
+      wordEl.textContent = [...answer].map(ch => guessed.has(ch) ? ch : "_").join(" ");
+      wrongEl.textContent = mistakes;
+      drawingEl.textContent = stages[mistakes];
+      keyboardEl.innerHTML = "";
+      "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach(letter => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = letter;
+        button.disabled = guessed.has(letter) || finished;
+        button.addEventListener("click", () => chooseLetter(letter));
+        keyboardEl.appendChild(button);
+      });
+    }
+
+    document.getElementById("restart").addEventListener("click", startGame);
+    document.addEventListener("keydown", event => {
+      const key = event.key.toUpperCase();
+      if (/^[A-Z]$/.test(key)) chooseLetter(key);
+    });
+    startGame();
+  </script>
+</body>
+</html>
